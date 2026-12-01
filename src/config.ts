@@ -276,6 +276,8 @@ export const projects: Project[] = [
       { label: 'ngx-l402 v1.3.2 — reporter acknowledgement', url: 'https://github.com/ngx-l402/ngx-l402/releases/tag/v1.3.2' },
       { label: 'Eclair v0.14.5 — responsible disclosure credit', url: 'https://github.com/ACINQ/eclair/releases/tag/v0.14.5' },
       { label: 'Core Lightning v26.06.10 — responsible disclosure credit', url: 'https://github.com/ElementsProject/lightning/releases/tag/v26.06.10' },
+      { label: 'Bisq v1.10.12 — security reporter credit', url: 'https://github.com/bisq-network/bisq/releases/tag/v1.10.12' },
+      { label: 'P2Poolv2 advisory GHSA-mmw7-mxvq-79wq — reporter credit', url: 'https://github.com/p2poolv2/p2poolv2/security/advisories/GHSA-mmw7-mxvq-79wq' },
     ],
     issues: [
       { repo: 'lightningdevkit/rust-lightning', number: 5332, state: 'closed', title: 'Bolt11Invoice reads an amount of 18,446,745 BTC or more without a multiplier as no amount', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5332' },
