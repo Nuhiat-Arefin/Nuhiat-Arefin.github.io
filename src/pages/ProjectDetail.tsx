@@ -33,6 +33,73 @@ function linkifyRefs(text: string, refs: Map<string, string>) {
   })
 }
 
+// An issue with a fix recorded on any card shows as fixed on every card.
+const issueKey = (issue: Issue) => `${issue.repo}#${issue.number}`
+const fixedIssues = new Set(
+  projects
+    .flatMap((p) => [...(p.issues ?? []), ...(p.fixedReports ?? [])])
+    .filter((issue) => issue.fix)
+    .map(issueKey),
+)
+
+function dotColor(issue: Issue) {
+  return issue.state === 'open' && !fixedIssues.has(issueKey(issue))
+    ? 'bg-green-500'
+    : 'bg-purple-500'
+}
+
+/** `fixed` marks a list of earlier reports that got fixed, shown with blue dots. */
+function IssueList({ issues, fixed = false }: { issues: Issue[]; fixed?: boolean }) {
+  const groups = new Map<string, Issue[]>()
+  for (const issue of issues) {
+    groups.set(issue.repo, [...(groups.get(issue.repo) ?? []), issue])
+  }
+  return (
+    <div className="mt-6 space-y-8">
+      {[...groups.entries()].map(([repo, repoIssues]) => (
+        <div key={repo}>
+          <h3 className="text-sm font-medium text-muted-foreground">
+            {repo} <span className="text-muted-foreground/60">({repoIssues.length})</span>
+          </h3>
+          <ul className="mt-3 space-y-1.5">
+            {repoIssues.map((issue) => (
+              <li key={issue.number} className="flex items-start gap-2.5">
+                <span
+                  className={`mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full ${fixed ? 'bg-blue-500' : dotColor(issue)}`}
+                />
+                <span className="text-[15px] leading-7">
+                  <a
+                    href={issue.url ?? `https://github.com/${repo}/issues/${issue.number}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="link-underline text-foreground/85"
+                  >
+                    <span className="text-muted-foreground">#{issue.number}</span> {issue.title}
+                  </a>
+                  {issue.note && <span className="text-muted-foreground"> [{issue.note}]</span>}
+                  {issue.fix && (
+                    <>
+                      {' '}
+                      <a
+                        href={issue.fix.url}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="link-underline text-sm text-muted-foreground"
+                      >
+                        {issue.fix.label}
+                      </a>
+                    </>
+                  )}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 export default function ProjectDetail() {
   const { slug } = useParams()
   const project = projects.find((p) => p.slug === slug)
@@ -160,50 +227,18 @@ export default function ProjectDetail() {
         {project.issues && project.issues.length > 0 && (
           <section className="mt-14">
             <h2 className="font-serif-display text-xl font-bold tracking-tight">
-              {project.privateReports ? 'Public Issues' : 'All issues reported'} ({project.issues.length})
+              {project.privateReports || project.fixedReports ? 'Public Issues' : 'All issues reported'} ({project.issues.length})
             </h2>
-            <div className="mt-6 space-y-8">
-              {[
-                ...project.issues
-                  .reduce((groups, issue) => {
-                    const list = groups.get(issue.repo) ?? []
-                    list.push(issue)
-                    return groups.set(issue.repo, list)
-                  }, new Map<string, Issue[]>())
-                  .entries(),
-              ].map(([repo, issues]) => (
-                <div key={repo}>
-                  <h3 className="text-sm font-medium text-muted-foreground">
-                    {repo} <span className="text-muted-foreground/60">({issues.length})</span>
-                  </h3>
-                  <ul className="mt-3 space-y-1.5">
-                    {issues.map((issue) => (
-                      <li key={issue.number} className="flex items-start gap-2.5">
-                        <span
-                          className={`mt-[9px] h-1.5 w-1.5 shrink-0 rounded-full ${
-                            issue.state === 'open' ? 'bg-green-500' : 'bg-purple-500'
-                          }`}
-                        />
-                        <span className="text-[15px] leading-7">
-                          <a
-                            href={issue.url ?? `https://github.com/${repo}/issues/${issue.number}`}
-                            target="_blank"
-                            rel="noreferrer"
-                            className="link-underline text-foreground/85"
-                          >
-                            <span className="text-muted-foreground">#{issue.number}</span>{' '}
-                            {issue.title}
-                          </a>
-                          {issue.note && (
-                            <span className="text-muted-foreground"> [{issue.note}]</span>
-                          )}
-                        </span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-            </div>
+            <IssueList issues={project.issues} />
+          </section>
+        )}
+
+        {project.fixedReports && project.fixedReports.length > 0 && (
+          <section className="mt-14">
+            <h2 className="font-serif-display text-xl font-bold tracking-tight">
+              Earlier Reports Fixed in {project.period.split(' ')[0]} ({project.fixedReports.length})
+            </h2>
+            <IssueList issues={project.fixedReports} fixed />
           </section>
         )}
       </article>

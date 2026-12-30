@@ -20,6 +20,8 @@ export interface Issue {
   state: 'open' | 'closed'
   url?: string
   note?: string
+  /** The PR or commit that fixed it. */
+  fix?: Link
 }
 
 export interface Project {
@@ -32,6 +34,8 @@ export interface Project {
   tags: string[]
   links: Link[]
   issues?: Issue[]
+  /** Issues from earlier reports that were fixed in this report's month. */
+  fixedReports?: Issue[]
   privateReports?: Array<{ project: string; title: string; url?: string; note?: string }>
   refs?: Record<string, string>
   featured?: boolean
@@ -161,15 +165,15 @@ export const projects: Project[] = [
       { label: 'ANTLR4 grammar #4923', url: 'https://github.com/antlr/grammars-v4/pull/4923' },
     ],
     issues: [
-      { repo: 'rust-bitcoin/rust-miniscript', number: 998, state: 'open', title: '`master_fingerprint()` docs promise `0x00000000` for no-origin keys, but PSBT helpers export synthetic fingerprints instead' },
+      { repo: 'rust-bitcoin/rust-miniscript', number: 998, state: 'closed', title: '`master_fingerprint()` docs promise `0x00000000` for no-origin keys, but PSBT helpers export synthetic fingerprints instead' },
       { repo: 'rust-bitcoin/rust-miniscript', number: 997, state: 'open', title: 'Concrete-policy compiler entrypoints can abort on large n-of-n threshold lowering instead of returning a normal error' },
-      { repo: 'rust-bitcoin/rust-miniscript', number: 996, state: 'closed', title: 'Planner/assets helpers panic on raw no-origin keys with matching fingerprint and non-empty asset path' },
-      { repo: 'rust-bitcoin/rust-miniscript', number: 995, state: 'closed', title: '`compile_tr*` panics on recoverable Taproot-construction errors instead of returning normal errors' },
+      { repo: 'rust-bitcoin/rust-miniscript', number: 996, state: 'closed', title: 'Planner/assets helpers panic on raw no-origin keys with matching fingerprint and non-empty asset path', fix: { label: 'PR #1013', url: 'https://github.com/rust-bitcoin/rust-miniscript/pull/1013' } },
+      { repo: 'rust-bitcoin/rust-miniscript', number: 995, state: 'closed', title: '`compile_tr*` panics on recoverable Taproot-construction errors instead of returning normal errors', fix: { label: 'PR #1016', url: 'https://github.com/rust-bitcoin/rust-miniscript/pull/1016' } },
       { repo: 'bitcoin/bitcoin', number: 35629, state: 'open', title: 'Duplicate-key sanity for multipath Miniscript descriptors only checks branch 0, so nonzero-branch key collisions are accepted' },
       { repo: 'MetacoSA/NBitcoin', number: 1325, state: 'open', title: 'Miniscript.Parse accepts type-invalid Miniscript (e.g. `j:0`) and compiles it to a script' },
-      { repo: 'MetacoSA/NBitcoin', number: 1322, state: 'closed', title: 'Bare Miniscript multi(...) accepts more than 20 pubkeys and compiles anyway' },
-      { repo: 'MetacoSA/NBitcoin', number: 1321, state: 'closed', title: 'Miniscript.Derive() can terminate the process with `StackOverflowException` on deeply nested, parse-valid miniscript' },
-      { repo: 'MetacoSA/NBitcoin', number: 1319, state: 'closed', title: 'Bug: rooted HD key descriptors parse and normalize, but script compilation fails with InvalidOperationException' },
+      { repo: 'MetacoSA/NBitcoin', number: 1322, state: 'closed', title: 'Bare Miniscript multi(...) accepts more than 20 pubkeys and compiles anyway', fix: { label: 'PR #1323', url: 'https://github.com/MetacoSA/NBitcoin/pull/1323' } },
+      { repo: 'MetacoSA/NBitcoin', number: 1321, state: 'closed', title: 'Miniscript.Derive() can terminate the process with `StackOverflowException` on deeply nested, parse-valid miniscript', fix: { label: 'commit c6aba98', url: 'https://github.com/MetacoSA/NBitcoin/commit/c6aba989cf6d90d2e525291721de31bf495d0464' } },
+      { repo: 'MetacoSA/NBitcoin', number: 1319, state: 'closed', title: 'Bug: rooted HD key descriptors parse and normalize, but script compilation fails with InvalidOperationException', fix: { label: 'PR #1324', url: 'https://github.com/MetacoSA/NBitcoin/pull/1324' } },
       { repo: 'diybitcoinhardware/embit', number: 144, state: 'open', title: 'Miniscript validation accepts consensus invalid and non sane scripts' },
       { repo: 'diybitcoinhardware/embit', number: 143, state: 'open', title: 'Bare Miniscript `andor` / `and_n` with a satisfiable left child passes `verify()` and `compile()`' },
       { repo: 'diybitcoinhardware/embit', number: 142, state: 'open', title: 'Bare Miniscript `multi(k, ...)` with duplicate pubkeys passes `verify()` and `compile()`' },
@@ -292,10 +296,10 @@ export const projects: Project[] = [
       { repo: 'gosuda/bitcoin-rs', number: 1730, state: 'closed', title: 'Full cold revalidation skips scripts for replayed blocks' },
       { repo: 'fiatjaf/pyramid', number: 83, state: 'closed', title: "[fiatjaf.com/nostr] nip61.VerifyNutzap panics on a proof without a DLEQ, which crashes pyramid, reachable by any pubkey in a pyramid relay's web of trust" },
       { repo: 'lawalletio/lawallet-nwc', number: 352, state: 'closed', title: 'NIP-98 checks accept the X-Forwarded-Host and Host request headers as the expected origin, so a token signed for another site is accepted, reachable by any site the user signs in to' },
-      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 210, state: 'open', title: 'BOLT11PaymentRequest skips the network prefix check on Signet and Testnet4' },
-      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 209, state: 'open', title: 'BOLT11PaymentRequest accepts U+212A KELVIN SIGN in an uppercase invoice' },
-      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 208, state: 'open', title: 'BOLT11PaymentRequest.Parse throws IndexOutOfRangeException on a long string with a bad checksum' },
-      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 207, state: 'open', title: 'BOLT11PaymentRequest folds the 35-bit timestamp and expiry to 32 bits' },
+      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 210, state: 'closed', title: 'BOLT11PaymentRequest skips the network prefix check on Signet and Testnet4' },
+      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 209, state: 'closed', title: 'BOLT11PaymentRequest accepts U+212A KELVIN SIGN in an uppercase invoice' },
+      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 208, state: 'closed', title: 'BOLT11PaymentRequest.Parse throws IndexOutOfRangeException on a long string with a bad checksum' },
+      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 207, state: 'closed', title: 'BOLT11PaymentRequest folds the 35-bit timestamp and expiry to 32 bits' },
       { repo: 'btcpayserver/BTCPayServer.Lightning', number: 206, state: 'open', title: 'BOLT11PaymentRequest.VerifySignature returns true for an unrecoverable signature' },
       { repo: 'btcpayserver/BTCPayServer.Lightning', number: 205, state: 'open', title: 'BOLT11PaymentRequest.Parse accepts invoices with a wrong-length field or a missing payment hash' },
       { repo: 'btcpayserver/BTCPayServer.Lightning', number: 203, state: 'closed', title: 'BOLT11PaymentRequest mis-parses amounts in the human-readable part' },
@@ -336,6 +340,9 @@ export const projects: Project[] = [
       { project: 'BTCPay Server', title: 'A store-scoped administrator API key could create an unscoped API key', url: 'https://github.com/btcpayserver/btcpayserver/commit/1348bd0579153cf063c2fe240729c9cec4b01e45' },
       { project: 'Nutmix', title: 'A SIG_ALL bypass caused by duplicate tags members being interpreted differently during signature validation', url: 'https://github.com/lescuer97/nutmix/commit/e9a7b75c4beb4d3a748e80ae34597c67d94116fd' },
     ],
+    fixedReports: [
+      { repo: 'rust-bitcoin/rust-miniscript', number: 998, state: 'closed', title: '`master_fingerprint()` docs promise `0x00000000` for no-origin keys, but PSBT helpers export synthetic fingerprints instead', fix: { label: 'PR #1063', url: 'https://github.com/rust-bitcoin/rust-miniscript/pull/1063' } },
+    ],
   },
   {
     slug: 'november-2026-security-reports',
@@ -343,7 +350,7 @@ export const projects: Project[] = [
     org: '',
     period: 'November 2026',
     summary:
-      'I reported bugs in Libbitcoin and fuzzed how Lightning nodes recover channels and resolve HTLCs on chain. The Lightning work has 18 open public issues. I also sent 19 Lightning reports privately, and four of those have public fixes.',
+      'I reported bugs in Libbitcoin and fuzzed how Lightning nodes recover channels and resolve HTLCs on chain. The Lightning work has 18 public issues, 17 of them still open. I also sent 19 Lightning reports privately, and four of those have public fixes.',
     tags: ['Libbitcoin', 'Lightning'],
     links: [],
     issues: [
@@ -356,7 +363,7 @@ export const projects: Project[] = [
       { repo: 'lightningdevkit/rust-lightning', number: 5716, state: 'open', title: "get_claimable_balances reports more than the chain holds after the node's penalty spends revoked HTLC outputs that share a payment hash and amount", url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5716' },
       { repo: 'lightningdevkit/rust-lightning', number: 5717, state: 'open', title: "Holder commitment is not broadcast after the counterparty's confirmed commitment is reorganized out", url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5717' },
       { repo: 'lightningdevkit/rust-lightning', number: 5735, state: 'open', title: 'Bump target feerate never lowered in OnchainTxHandler on a claim the wallet could not fund', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5735', note: 'a maintainer replied that it is not clear how to handle this better' },
-      { repo: 'lightningdevkit/rust-lightning', number: 5738, state: 'open', title: 'get_claimable_balances time grows about with the cube of the pending HTLC count in ChannelMonitor after a batched HTLC claim confirmed', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5738' },
+      { repo: 'lightningdevkit/rust-lightning', number: 5738, state: 'closed', title: 'get_claimable_balances time grows about with the cube of the pending HTLC count in ChannelMonitor after a batched HTLC claim confirmed', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5738' },
       { repo: 'lightningnetwork/lnd', number: 11600, state: 'open', title: '[bug]: taproot channel_reestablish without a usable nonce is rejected before the data-loss mark, so a force close stays allowed' },
       { repo: 'lightningnetwork/lnd', number: 11601, state: 'open', title: "[bug]: update_fee sent after lnd's own shutdown" },
       { repo: 'lightningnetwork/lnd', number: 11602, state: 'open', title: '[bug]: a fee decrease by the funder untrims HTLCs, the commitment fee rises and signing fails' },
@@ -382,6 +389,47 @@ export const projects: Project[] = [
       { project: 'lightning-kmp', title: 'Ignore taproot annex when extracting preimages', url: 'https://github.com/ACINQ/lightning-kmp/pull/910' },
       { project: 'lightning-kmp', title: 'Ignore repeated notices of a known revoked commitment', url: 'https://github.com/ACINQ/lightning-kmp/pull/916' },
       { project: 'lnd', title: 'input: fix size upper bound for revoked HTLC witnesses', url: 'https://github.com/lightningnetwork/lnd/pull/11607' },
+    ],
+    fixedReports: [
+      { repo: 'diybitcoinhardware/embit', number: 138, state: 'open', title: 'Exponential-time Miniscript.compile() on shallow nested v: wrappers (algorithmic-complexity DoS)', note: 'on the hardened branch, not merged to master yet', fix: { label: 'PR #160', url: 'https://github.com/diybitcoinhardware/embit/pull/160' } },
+      { repo: 'diybitcoinhardware/embit', number: 141, state: 'open', title: '`Descriptor.from_string()` accepts invalid or arbitrary descriptor checksum suffixes instead of rejecting them', note: 'on the hardened branch, not merged to master yet', fix: { label: 'PR #161', url: 'https://github.com/diybitcoinhardware/embit/pull/161' } },
+      { repo: 'diybitcoinhardware/embit', number: 143, state: 'open', title: 'Bare Miniscript `andor` / `and_n` with a satisfiable left child passes `verify()` and `compile()`', note: 'on the hardened branch, not merged to master yet', fix: { label: 'PR #167', url: 'https://github.com/diybitcoinhardware/embit/pull/167' } },
+    ],
+  },
+  {
+    slug: 'december-2026-security-reports',
+    title: 'December 2026: Lightning Security Reports',
+    org: '',
+    period: 'December 2026',
+    summary:
+      'I tested how Lightning nodes sell and receive just-in-time channels through liquidity providers, and how they recover after crashes, restarts and channel closes. The work has 16 open public issues in LDK, LDK Node and Core Lightning. Six of my earlier reports were fixed in December, in embit, BTCPay Server and LDK.',
+    tags: ['Lightning', 'LDK', 'Core Lightning'],
+    links: [],
+    issues: [
+      { repo: 'lightningdevkit/rust-lightning', number: 5863, state: 'open', title: 'A node that stops before its force-close is stored can lose its whole channel balance to the counterparty', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5863' },
+      { repo: 'lightningdevkit/rust-lightning', number: 5864, state: 'open', title: 'A forwarding node with asynchronous persistence can panic at startup after an ordinary stop', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5864' },
+      { repo: 'lightningdevkit/rust-lightning', number: 5865, state: 'open', title: 'A node pays out an intercepted HTLC it had already failed back, after a crash with an outdated ChannelManager', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5865' },
+      { repo: 'lightningdevkit/rust-lightning', number: 5871, state: 'open', title: 'A client_trusts_lsp client loses its first payment when the channel is closed cooperatively before it claims', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5871' },
+      { repo: 'lightningdevkit/rust-lightning', number: 5872, state: 'open', title: 'A client_trusts_lsp client loses its first payment when the only broadcast of the withheld funding transaction fails', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5872' },
+      { repo: 'lightningdevkit/rust-lightning', number: 5873, state: 'open', title: 'LSPS2 client gets nothing on chain for payments over a new JIT channel when an older channel carried the purchase', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5873' },
+      { repo: 'lightningdevkit/ldk-node', number: 1305, state: 'open', title: 'LSPS1 requests that the LSP refuses only fail after the 5 second timeout' },
+      { repo: 'lightningdevkit/ldk-node', number: 1306, state: 'open', title: 'A debug build LSP stops serving LSPS2 when a client without the token disconnects before the rejection' },
+      { repo: 'lightningdevkit/ldk-node', number: 1307, state: 'open', title: 'A client can lose its payment when its JIT channel is funded from an unconfirmed payment to a change address of the LSP' },
+      { repo: 'lightningdevkit/ldk-node', number: 1308, state: 'open', title: 'Two JIT channel purchases at the same moment take an LSP below its anchor reserve, and it can lose forwarded payments' },
+      { repo: 'lightningdevkit/ldk-node', number: 1312, state: 'open', title: 'First payment of a JIT invoice fails for Core Lightning and lnd payers with `trust_peer_0conf = false`' },
+      { repo: 'ElementsProject/lightning', number: 9882, state: 'open', title: "LSPS client's any-amount invoice offers `basic_mpp`, and a split payment to it fails" },
+      { repo: 'ElementsProject/lightning', number: 9883, state: 'open', title: 'Payment to a just-in-time invoice fails when two blocks arrive during the channel open' },
+      { repo: 'ElementsProject/lightning', number: 9884, state: 'open', title: "Held just-in-time payment is rejected after the client's node restarts" },
+      { repo: 'ElementsProject/lightning', number: 9885, state: 'open', title: "closingd refuses the peer's commitment_signed for Core Lightning's own update_fee and the cooperative close hangs" },
+      { repo: 'ElementsProject/lightning', number: 9886, state: 'open', title: 'lsps-lsps2-invoice returns no invoice on a node without --developer' },
+    ],
+    fixedReports: [
+      { repo: 'diybitcoinhardware/embit', number: 139, state: 'open', title: 'Bare Miniscript multi(...) accepts more than 20 pubkeys and compiles anyway', note: 'on the hardened branch, not merged to master yet', fix: { label: 'PR #166', url: 'https://github.com/diybitcoinhardware/embit/pull/166' } },
+      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 207, state: 'closed', title: 'BOLT11PaymentRequest folds the 35-bit timestamp and expiry to 32 bits', fix: { label: 'PR #237', url: 'https://github.com/btcpayserver/BTCPayServer.Lightning/pull/237' } },
+      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 208, state: 'closed', title: 'BOLT11PaymentRequest.Parse throws IndexOutOfRangeException on a long string with a bad checksum', fix: { label: 'PR #231', url: 'https://github.com/btcpayserver/BTCPayServer.Lightning/pull/231' } },
+      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 209, state: 'closed', title: 'BOLT11PaymentRequest accepts U+212A KELVIN SIGN in an uppercase invoice', fix: { label: 'PR #239', url: 'https://github.com/btcpayserver/BTCPayServer.Lightning/pull/239' } },
+      { repo: 'btcpayserver/BTCPayServer.Lightning', number: 210, state: 'closed', title: 'BOLT11PaymentRequest skips the network prefix check on Signet and Testnet4', fix: { label: 'PR #232', url: 'https://github.com/btcpayserver/BTCPayServer.Lightning/pull/232' } },
+      { repo: 'lightningdevkit/rust-lightning', number: 5738, state: 'closed', title: 'get_claimable_balances time grows about with the cube of the pending HTLC count in ChannelMonitor after a batched HTLC claim confirmed', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/issues/5738', fix: { label: 'PR #5839', url: 'https://git.rust-bitcoin.org/lightningdevkit/rust-lightning/pulls/5839' } },
     ],
   },
 ]
